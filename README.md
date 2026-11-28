@@ -112,28 +112,6 @@ Putanju do baze možeš da promeniš promenljivom okruženja `DB_PATH`.
 
 > ⚠️ Ako menjaš `SCHEMA` u `db.py`, obriši staru bazu — `CREATE TABLE IF NOT EXISTS` ne menja tabele koje već postoje.
 
----
-
-## 🧪 Brzi test (dron)
-
-U Swagger UI-ju (`/docs`) probaj:
-
-1. `POST /dronovi` sa telom:
-   ```json
-   {
-     "model": "Mavic 3",
-     "proizvodjac": "DJI",
-     "datumnabavke": "2026-03-15",
-     "status": 0
-   }
-   ```
-2. `GET /dronovi` → vidiš novog drona
-3. `PUT /dronovi/1` → izmeni ga
-4. `DELETE /dronovi/1` → obriši ga
-
-Greške koje treba da vidiš: **409** za dron sa istim modelom ili za brisanje drona koji se koristi u misiji, **404** za nepostojeći ID.
-
----
 
 ## 🔐 Šta NE ide na GitHub
 
