@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.middleware.cors import CORSMiddleware
 import psycopg
 
 from app import db
@@ -18,6 +19,17 @@ app = FastAPI(
     description="Bekend CRUD + Supabase PostgreSQL",
     version="0.0.1",
     lifespan=lifespan,
+)
+
+raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:3000")
+allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 DRON_NOT_FOUND = "Nema takvog drona."
