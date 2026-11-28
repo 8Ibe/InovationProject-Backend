@@ -49,8 +49,8 @@ git --version
 ### 1. Kloniraj projekat
 
 ```bash
-git clone <URL-OVOG-REPOZITORIJUMA>
-cd <NAZIV-FOLDERA>
+git clone https://github.com/camparevic22/Inovation.git
+cd Aplikacija
 ```
 
 ### 2. Napravi virtuelno okruženje (venv)
