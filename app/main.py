@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Response
 
 from app import db
-from app.schemas import DronIn, DronOut
+from app.schemas import DronIn, DronOut, KorisnikIn, KorisnikOut, KorisnikUpdate
 
 
 @asynccontextmanager
@@ -22,13 +22,14 @@ app = FastAPI(
 )
 
 DRON_NOT_FOUND = "Nema takvog drona."
+KORISNIK_NOT_FOUND = "Ne postoji taj korisnik."
 
 
 def _datum(d) -> str | None:
     return d.isoformat() if d else None
 
 
-# ---------- C: CREATE ----------
+# ---------- C: DRON ----------
 @app.post("/dronovi", response_model=DronOut, status_code=201, tags=["dronovi"])
 def create_dron(dron: DronIn):
     try:
@@ -37,7 +38,7 @@ def create_dron(dron: DronIn):
         raise HTTPException(status_code=409, detail="Dron sa tim modelom već postoji.")
 
 
-# ---------- R: READ ----------
+
 @app.get("/dronovi", response_model=list[DronOut], tags=["dronovi"])
 def list_dronovi():
     return db.list_drones()
@@ -51,7 +52,7 @@ def get_dron(dronid: int):
     return dron
 
 
-# ---------- U: UPDATE ----------
+
 @app.put("/dronovi/{dronid}", response_model=DronOut, tags=["dronovi"])
 def update_dron(dronid: int, dron: DronIn):
     try:
@@ -63,7 +64,7 @@ def update_dron(dronid: int, dron: DronIn):
     return updated
 
 
-# ---------- D: DELETE ----------
+
 @app.delete("/dronovi/{dronid}", status_code=204, tags=["dronovi"])
 def delete_dron(dronid: int):
     try:
@@ -72,4 +73,68 @@ def delete_dron(dronid: int):
         raise HTTPException(status_code=409, detail="Dron se koristi u nekoj misiji, ne može da se obriše.")
     if not deleted:
         raise HTTPException(status_code=404, detail=DRON_NOT_FOUND)
+    return Response(status_code=204)
+
+
+
+# ---------- C: KORISNIK ----------
+
+
+@app.post("/korisnici", response_model=KorisnikOut, status_code=201, tags=["korisnici"])
+def create_korisnik(korisnik: KorisnikIn):
+    try:
+        return db.create_user(
+            korisnik.ime,
+            korisnik.prezime,
+            korisnik.mail,
+            korisnik.korisnickoime,
+            korisnik.lozinka,
+        )
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Korisnik sa tim mailom ili korisničkim imenom već postoji.")
+
+
+
+@app.get("/korisnici", response_model=list[KorisnikOut], tags=["korisnici"])
+def list_korisnici():
+    return db.list_users()
+
+
+@app.get("/korisnici/{idkorisnika}", response_model=KorisnikOut, tags=["korisnici"])
+def get_korisnik(idkorisnika: int):
+    korisnik = db.get_user(idkorisnika)
+    if korisnik is None:
+        raise HTTPException(status_code=404, detail=KORISNIK_NOT_FOUND)
+    return korisnik
+
+
+
+@app.put("/korisnici/{idkorisnika}", response_model=KorisnikOut, tags=["korisnici"])
+def update_korisnik(idkorisnika: int, korisnik: KorisnikUpdate):
+    try:
+        updated = db.update_user(
+            idkorisnika,
+            korisnik.ime,
+            korisnik.prezime,
+            korisnik.mail,
+            korisnik.korisnickoime,
+            korisnik.uloga,
+            korisnik.lozinka,
+        )
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Korisnik sa tim mailom ili korisničkim imenom već postoji.")
+    if updated is None:
+        raise HTTPException(status_code=404, detail=KORISNIK_NOT_FOUND)
+    return updated
+
+
+
+@app.delete("/korisnici/{idkorisnika}", status_code=204, tags=["korisnici"])
+def delete_korisnik(idkorisnika: int):
+    try:
+        deleted = db.delete_user(idkorisnika)
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Korisnik ne moze da se obrise.")
+    if not deleted:
+        raise HTTPException(status_code=404, detail=KORISNIK_NOT_FOUND)
     return Response(status_code=204)

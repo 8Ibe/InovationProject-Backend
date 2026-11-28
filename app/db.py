@@ -156,3 +156,49 @@ def delete_drone(dronid: int) -> bool:
     with get_connection() as conn:
         cursor = conn.execute("DELETE FROM dron WHERE dronid = ?", (dronid,))
     return cursor.rowcount > 0
+
+
+
+# ---------- KORISNIK ----------
+
+def create_user(ime: str, prezime: str, mail: str, korisnickoime: str, lozinka: str, uloga: str) -> dict:
+    with get_connection() as conn:
+        cursor = conn.execute(
+            "INSERT INTO korisnik (ime, prezime, mail, korisnickoime, lozinka, uloga) VALUES (?, ?, ?, ?, ?, ?)",
+            (ime, prezime, mail, korisnickoime, lozinka, uloga),
+        )
+        new_id = cursor.lastrowid
+    return get_user(new_id)
+
+
+def update_user(idkorisnika: int, ime: str, prezime: str, mail: str, korisnickoime: str, lozinka: str, uloga: str) -> dict | None:
+    with get_connection() as conn:
+        cursor = conn.execute(
+            "UPDATE korisnik SET ime = ?, prezime = ?, mail = ?, korisnickoime = ?, lozinka = ?, uloga = ? WHERE idkorisnika = ?",
+            (ime, prezime, mail, korisnickoime, lozinka, uloga, idkorisnika),
+        )
+        if cursor.rowcount == 0:
+            return None
+    return get_user(idkorisnika)
+
+
+
+def list_users() -> list[dict]:
+    with get_connection() as conn:
+        rows = conn.execute("SELECT * FROM korisnik ORDER BY idkorisnika DESC").fetchall()
+    return [dict(row) for row in rows]
+
+
+def get_user(idkorisnika: int) -> dict | None:
+    with get_connection() as conn:
+        row = conn.execute("SELECT * FROM korisnik WHERE idkorisnika = ?", (idkorisnika,)).fetchone()
+    return dict(row) if row else None
+
+
+
+
+
+def delete_user(idkorisnika: int) -> bool:
+    with get_connection() as conn:
+        cursor = conn.execute("DELETE FROM korisnik WHERE idkorisnika = ?", (idkorisnika,))
+    return cursor.rowcount > 0
