@@ -1,8 +1,7 @@
-import sqlite3
-
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Response
+import psycopg
 
 from app import db
 from app.schemas import DronIn, DronOut, KorisnikIn, KorisnikOut, KorisnikUpdate
@@ -16,7 +15,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Inovativni projekat",
-    description="Bekend CRUD + SQLite",
+    description="Bekend CRUD + Supabase PostgreSQL",
     version="0.0.1",
     lifespan=lifespan,
 )
@@ -29,14 +28,13 @@ def _datum(d) -> str | None:
     return d.isoformat() if d else None
 
 
-# ---------- C: DRON ----------
+# ---------- DRON ----------
 @app.post("/dronovi", response_model=DronOut, status_code=201, tags=["dronovi"])
 def create_dron(dron: DronIn):
     try:
         return db.create_drone(dron.model, dron.proizvodjac, _datum(dron.datumnabavke), dron.status)
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
         raise HTTPException(status_code=409, detail="Dron sa tim modelom već postoji.")
-
 
 
 @app.get("/dronovi", response_model=list[DronOut], tags=["dronovi"])
@@ -52,34 +50,29 @@ def get_dron(dronid: int):
     return dron
 
 
-
 @app.put("/dronovi/{dronid}", response_model=DronOut, tags=["dronovi"])
 def update_dron(dronid: int, dron: DronIn):
     try:
         updated = db.update_drone(dronid, dron.model, dron.proizvodjac, _datum(dron.datumnabavke), dron.status)
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
         raise HTTPException(status_code=409, detail="Dron sa tim modelom već postoji.")
     if updated is None:
         raise HTTPException(status_code=404, detail=DRON_NOT_FOUND)
     return updated
 
 
-
 @app.delete("/dronovi/{dronid}", status_code=204, tags=["dronovi"])
 def delete_dron(dronid: int):
     try:
         deleted = db.delete_drone(dronid)
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
         raise HTTPException(status_code=409, detail="Dron se koristi u nekoj misiji, ne može da se obriše.")
     if not deleted:
         raise HTTPException(status_code=404, detail=DRON_NOT_FOUND)
     return Response(status_code=204)
 
 
-
-# ---------- C: KORISNIK ----------
-
-
+# ---------- KORISNIK ----------
 @app.post("/korisnici", response_model=KorisnikOut, status_code=201, tags=["korisnici"])
 def create_korisnik(korisnik: KorisnikIn):
     try:
@@ -89,10 +82,10 @@ def create_korisnik(korisnik: KorisnikIn):
             korisnik.mail,
             korisnik.korisnickoime,
             korisnik.lozinka,
+            "korisnik",
         )
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
         raise HTTPException(status_code=409, detail="Korisnik sa tim mailom ili korisničkim imenom već postoji.")
-
 
 
 @app.get("/korisnici", response_model=list[KorisnikOut], tags=["korisnici"])
@@ -108,9 +101,14 @@ def get_korisnik(idkorisnika: int):
     return korisnik
 
 
-
 @app.put("/korisnici/{idkorisnika}", response_model=KorisnikOut, tags=["korisnici"])
 def update_korisnik(idkorisnika: int, korisnik: KorisnikUpdate):
+    postojeći = db.get_user(idkorisnika)
+    if postojeći is None:
+        raise HTTPException(status_code=404, detail=KORISNIK_NOT_FOUND)
+
+    nova_lozinka = korisnik.lozinka if korisnik.lozinka is not None else postojeći["lozinka"]
+
     try:
         updated = db.update_user(
             idkorisnika,
@@ -118,22 +116,21 @@ def update_korisnik(idkorisnika: int, korisnik: KorisnikUpdate):
             korisnik.prezime,
             korisnik.mail,
             korisnik.korisnickoime,
+            nova_lozinka,
             korisnik.uloga,
-            korisnik.lozinka,
         )
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
         raise HTTPException(status_code=409, detail="Korisnik sa tim mailom ili korisničkim imenom već postoji.")
     if updated is None:
         raise HTTPException(status_code=404, detail=KORISNIK_NOT_FOUND)
     return updated
 
 
-
 @app.delete("/korisnici/{idkorisnika}", status_code=204, tags=["korisnici"])
 def delete_korisnik(idkorisnika: int):
     try:
         deleted = db.delete_user(idkorisnika)
-    except sqlite3.IntegrityError:
+    except psycopg.IntegrityError:
         raise HTTPException(status_code=409, detail="Korisnik ne moze da se obrise.")
     if not deleted:
         raise HTTPException(status_code=404, detail=KORISNIK_NOT_FOUND)
