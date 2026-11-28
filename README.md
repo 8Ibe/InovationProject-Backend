@@ -16,7 +16,7 @@ Pravimo pravi bekend koji:
 |---|---|
 | Dron (`/dronovi`) | ✅ CRUD |
 | Stanište | 🔜 |
-| Korisnik (+ login) | 🔜 |
+| Korisnik (+ login) (`/korisnici`) | ✅ CRUD |
 | Misija | 🔜 |
 | Snimak | 🔜 |
 | Analiza | 🔜 |
