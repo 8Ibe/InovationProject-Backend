@@ -150,7 +150,7 @@ def delete_korisnik(idkorisnika: int):
 
 
 
-@app.post("/login", response_model=KorisnikLogin, tags=["korisnici"])
+@app.post("/login", response_model=KorisnikOut, tags=["korisnici"])
 def login_korisnik(data: KorisnikLogin):
     korisnik = db.authenticate_user(data.korisnickoime, data.lozinka)
 

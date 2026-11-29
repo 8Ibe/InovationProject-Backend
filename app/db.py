@@ -129,3 +129,17 @@ def delete_user(idkorisnika: int) -> bool:
             deleted = cur.rowcount > 0
         conn.commit()
     return deleted
+
+
+def authenticate_user(korisnickoime: str, lozinka: str) -> dict | None:
+    with get_connection() as conn:
+        with conn.cursor() as cur:
+            row = cur.execute(
+                """
+                SELECT idkorisnika, ime, prezime, mail, korisnickoime, uloga
+                FROM korisnik
+                WHERE korisnickoime = %s AND lozinka = %s
+                """,
+                (korisnickoime, lozinka),
+            ).fetchone()
+    return row
