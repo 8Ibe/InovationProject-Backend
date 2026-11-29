@@ -39,3 +39,7 @@ class KorisnikOut(BaseModel):
     mail: str
     korisnickoime: str
     uloga: str
+
+class KorisnikLogin(BaseModel):
+    korisnickoime: str
+    lozinka: str

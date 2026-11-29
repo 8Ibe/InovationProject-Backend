@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import psycopg
 
 from app import db
-from app.schemas import DronIn, DronOut, KorisnikIn, KorisnikOut, KorisnikUpdate
+from app.schemas import DronIn, DronOut, KorisnikIn, KorisnikOut, KorisnikUpdate, KorisnikLogin
 
 
 @asynccontextmanager
@@ -147,3 +147,16 @@ def delete_korisnik(idkorisnika: int):
     if not deleted:
         raise HTTPException(status_code=404, detail=KORISNIK_NOT_FOUND)
     return Response(status_code=204)
+
+
+
+@app.post("/login", response_model=KorisnikLogin, tags=["korisnici"])
+def login_korisnik(data: KorisnikLogin):
+    korisnik = db.authenticate_user(data.korisnickoime, data.lozinka)
+
+    if not korisnik:
+        raise HTTPException(
+            status_code=401, detail="Pogrešno korisničko ime ili lozinka."
+        )
+
+    return korisnik
