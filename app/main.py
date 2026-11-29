@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-
+import os
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 import psycopg
