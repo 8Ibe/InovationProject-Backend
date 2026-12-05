@@ -1,18 +1,7 @@
-from datetime import date
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, Field
-
-
-class DronIn(BaseModel):
-    model: str = Field(min_length=1, max_length=40, examples=["ICW-453-WW"])
-    proizvodjac: str = Field(min_length=1, max_length=40, examples=["DJI"])
-    datumnabavke: date | None = Field(default=None, examples=["2026-03-15"])
-    status: int = Field(default=0, ge=0, le=2, description="0 = slobodan, 1 = na misiji, 2 = u kvaru")
-
-
-class DronOut(DronIn):
-    dronid: int
 
 
 class KorisnikIn(BaseModel):
@@ -43,3 +32,18 @@ class KorisnikOut(BaseModel):
 class KorisnikLogin(BaseModel):
     korisnickoime: str
     lozinka: str
+
+
+class PostIn(BaseModel):
+    idkorisnika: int
+    naziv: str = Field(min_length=1)
+    opis: str = Field(min_length=1)
+    slika: str | None = None
+
+class PostOut(PostIn):
+    idobjave: int
+    datum: datetime
+
+
+class FeedOut(PostOut):
+    korisnickoime: str
