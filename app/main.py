@@ -31,7 +31,7 @@ app = FastAPI(
 raw_origins = os.getenv(
     "ALLOWED_ORIGINS",
     "http://127.0.0.1:5500,http://localhost:5500,http://localhost:3000,"
-    "https://roborootsinovation.vercel.app,https://roboroots-ten.vercel.app",
+    "https://roborootsinovation.vercel.app,https://roboroots-ten.vercel.app,"
     "https://mara-talk-frontend.vercel.app",
 )
 allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
